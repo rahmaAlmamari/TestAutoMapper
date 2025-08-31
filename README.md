@@ -66,36 +66,50 @@ In your controller or service, inject IMapper and use it:
 ```CSharp
 using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-
-[ApiController]
-[Route("api/[controller]")]
-public class UsersController : ControllerBase
+namespace TestAutoMapper
 {
-    private readonly IMapper _mapper;
-
-    public UsersController(IMapper mapper)
+    [ApiController]
+    [Route("api/[controller]")]
+    public class UsersController : ControllerBase
     {
-        _mapper = mapper;
-    }
+        private readonly IMapper _mapper;
 
-    [HttpGet]
-    public IActionResult GetUser()
-    {
-        var user = new User
+        public UsersController(IMapper mapper)
         {
-            Id = 1,
-            FullName = "Rahma Fahad",
-            Email = "rahma@example.com"
-        };
+            _mapper = mapper;
+        }
 
-        // Map User -> UserDto
-        var userDto = _mapper.Map<UserDto>(user);
-       //_mapper is an instance of AutoMapper’s IMapper (injected through dependency injection).
-       //.Map<UserDto>(user) tells AutoMapper:
-       //“Take this User object and create a UserDto object from it using the mapping rules defined in my MappingProfile.”
-       
+        // Mock DB for example ...
+        private static List<User> _users = new List<User>
+    {
+        new User { Id = 1, FullName = "Rahma Fahad", Email = "rahma@example.com" }
+    };
 
-        return Ok(userDto);
+        [HttpGet]
+        public IActionResult GetUser()
+        {
+            // Map User -> UserDto ...
+            var userDto = _mapper.Map<UserDto>(_users);
+            //_mapper is an instance of AutoMapper’s IMapper (injected through dependency injection) ...
+            //.Map<UserDto>(user) tells AutoMapper:
+            //“Take this User object and create a UserDto object from it using the mapping rules defined in my MappingProfile.” ...
+            return Ok(userDto);
+        }
+
+        [HttpPost]
+        public IActionResult CreateUser(UserDto userDto)
+        {
+            // DTO -> Entity
+            var user = _mapper.Map<User>(userDto);
+
+            // Normally DB will set Id, here we simulate
+            user.Id = _users.Count + 1;
+
+            _users.Add(user);
+
+            return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
+        }
     }
 }
+
 ```
