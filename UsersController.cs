@@ -33,15 +33,18 @@ namespace TestAutoMapper
         [HttpPost]
         public IActionResult CreateUser(UserDto userDto)
         {
-            // DTO -> Entity
+            // DTO -> Entity ...
             var user = _mapper.Map<User>(userDto);
 
-            // Normally DB will set Id, here we simulate
+            // Set new user id (manual for example) ...
             user.Id = _users.Count + 1;
 
             _users.Add(user);
 
             return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
+
+            //return Ok();
+
         }
     }
 }
